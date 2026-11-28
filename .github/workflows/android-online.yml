@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/android-online.yml'
       - 'index.html'
+      - 'engine.js'
+      - 'room.mjs'
+      - 'server.js'
+      - 'tests/**'
 permissions:
   contents: read
 jobs:
@@ -12,6 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run game regression tests
+        run: node --test tests/game.test.cjs
       - name: Build signed debug APK
         shell: bash
         run: |
@@ -19,7 +28,7 @@ jobs:
           mkdir -p build/classes build/dex build/assets build/src/ir/ahalibazar/nabard
           cp index.html build/assets/index.html
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ir.ahalibazar.nabardonline" android:versionCode="2" android:versionName="2.0">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ir.ahalibazar.nabardonline" android:versionCode="6" android:versionName="6.0">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.RECORD_AUDIO"/>
@@ -111,4 +120,4 @@ jobs:
         with:
           name: nabard-doustan-online-android
           path: build/nabard-doustan-online.apk
-          retention-days: 7
+          retention-days: 30
